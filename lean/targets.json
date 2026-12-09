@@ -9,5 +9,35 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-194222-FB85-MBGCompletelyUselessConcatenation",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Is the concatenation $\\Phi_L\\circ\\Phi_K$ of any two completely useless qubit channels $\\Phi_K$ and $\\Phi_L$ again completely useless for entanglement transfer? The switch is applied after concatenation, to two copies of $\\Phi_L\\circ\\Phi_K$, whose Kraus family is $(L_jK_i)_{(i,j)\\in A\\times B}$.",
+          "title": "Mitra–Badhani–Ghosh Conjecture 1 on concatenating completely useless qubit channels",
+          "value": "The conjecture asks whether switching two uses of a concatenated channel can recover entanglement transfer when both component channels fail to transfer entanglement in either branch of their own switch."
+        },
+        "zh": {
+          "statement": "对纠缠传输完全无用的任意两个量子比特信道 $\\Phi_K$ 和 $\\Phi_L$ 串接后，$\\Phi_L\\circ\\Phi_K$ 是否仍对纠缠传输完全无用？量子开关作用于串接信道 $\\Phi_L\\circ\\Phi_K$ 的两个副本，其 Kraus 算子族为 $(L_jK_i)_{(i,j)\\in A\\times B}$。",
+          "title": "Mitra–Badhani–Ghosh 猜想 1：完全无用的量子比特信道在串接下是否封闭",
+          "value": "这个猜想检验一个串接效应。即使两个组成信道各自的量子开关分支都无法传输纠缠，对串接信道的两个副本使用量子开关是否仍有可能恢复纠缠传输。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Arindam Mitra",
+          "Himanshu Badhani",
+          "Sibasish Ghosh"
+        ],
+        "locator": "Section III.B, PDF and printed p. 8, Conjecture 1 and the definition of complete uselessness immediately above it. Figure 4 on p. 7 gives the concatenation before the switch.",
+        "path": "README.md",
+        "prior_credit": "Mitra, Badhani and Ghosh posed Conjecture 1 after reporting samples of Pauli channels and a restricted nonunital family. TrureTuring’s fixed Lean declaration refutes the qubit claim with a pair of completely useless channels whose concatenation has a non-entanglement-breaking minus branch.",
+        "revision": "e68ecdd7153c25e2faa22b74cdfbab644d70e876",
+        "sha256": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302"
+      },
+      "state": "preparing",
+      "target_digest": "8b93c8f52f147d4f85860a0a30a047ad581a25df43b00c782252bf0bb7082d2a"
+    }
+  }
 }
