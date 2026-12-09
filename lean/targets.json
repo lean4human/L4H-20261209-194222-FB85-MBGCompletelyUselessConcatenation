@@ -24,6 +24,30 @@
           "value": "这个猜想检验一个串接效应。即使两个组成信道各自的量子开关分支都无法传输纠缠，对串接信道的两个副本使用量子开关是否仍有可能恢复纠缠传输。"
         }
       },
+      "review": {
+        "boundary_cases": "Normalization excludes an empty Kraus family. Product indices include repeated indices. Zero branches and zero inputs are covered by the positive cone.",
+        "correspondence": {
+          "conclusion": "The conclusion requires complete uselessness for L after K and hence applies the switch to two copies of the resulting channel. This is the positive closure proposition.",
+          "correspondence": "Lean uses the same finite domains, two normalization premises, all finite ancillary dimensions, both signs and the same composition order. The cone includes zero and preserves the branch subnormalization from Equation (8).",
+          "definitions": "Section II.B gives Kraus action and completeness. Section II.C.2 gives entanglement breaking. Equation (8) fixes both self-switch branches. Section III.B requires uselessness of the original map and both branches.",
+          "hypotheses": "K and L are independently indexed finite families of complex two-by-two matrices. Both satisfy Kraus completeness and each underlying map and its two self-switch branches are entanglement breaking.",
+          "reviewer": "site-review-saHPsXk0pRj6VvHAWnp5ttwqL3mgrtGJMz53DXn7rTM",
+          "scope": "The conjecture sentence leaves dimension unstated. The fixed target expressly takes qubit channels. A qubit counterexample also refutes a universal assertion over all dimensions.",
+          "source_statement": "In Section III.B, p. 8, Conjecture 1 asserts that concatenating two completely useless channels always yields a completely useless channel. The frozen question expressly takes the qubit case."
+        },
+        "dependencies": "The target imports Mathlib and defines its finite matrix constructions locally. The solution candidate imports Target and the cited TrureTuring theorem at the full fixed SHA. Server and repository CI check elaboration and verification.",
+        "domains": "Finite index sets A and B are independent. System matrices are complex and two-dimensional on each side. The ancillary dimension is any natural number.",
+        "evidence": {
+          "audit_sha256": "455f19ffc30d3a4df0d5f77d9e24669ef485f51a2e224ff90a8f4dee1b0afcf8",
+          "owner_pull_request": 1,
+          "proposal_sha256": "9019070f6ad645c2df9409b57b7e8d272d312e9a56096697eb74f381266be6b6"
+        },
+        "nonvacuity": "The pinned result uses two normalized completely useless Fin 4 families. Its final contradiction is the failure of entanglement breaking in the minus branch of their composition.",
+        "preparer": "site-publication-e68ecdd7153c25e2faa22b74cdfbab644d70e876",
+        "reviewer": "site-review-saHPsXk0pRj6VvHAWnp5ttwqL3mgrtGJMz53DXn7rTM",
+        "source_sha256": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302",
+        "target_digest": "8b93c8f52f147d4f85860a0a30a047ad581a25df43b00c782252bf0bb7082d2a"
+      },
       "source": {
         "authors": [
           "Arindam Mitra",
@@ -36,7 +60,7 @@
         "revision": "e68ecdd7153c25e2faa22b74cdfbab644d70e876",
         "sha256": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "8b93c8f52f147d4f85860a0a30a047ad581a25df43b00c782252bf0bb7082d2a"
     }
   }
