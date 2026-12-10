@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Empty index types are in the binder domain. Their zero completeness sum cannot equal the qubit identity.",
+      "clause": "kraus-domains",
+      "conclusion": "The closure claim ranges over every eligible ordered pair of qubit channels.",
+      "definitions": "QubitMatrix names a complex matrix with both indices in Fin 2. Fintype gives a finite enumeration for each family.",
+      "dependencies": "Mathlib supplies complex numbers, matrices and finite type instances for the Kraus sums.",
+      "hypotheses": "The two families have the specified matrix type. Normalization and complete uselessness are separate premises.",
+      "nonvacuity": "The fixed refutation instantiates the two index types with Fin 4 and supplies all four channel premises.",
+      "quantifiers": "The two index types and their two families are universally bound independently. The cardinalities can differ.",
+      "scope_and_credit": "Section II.B gives the Kraus convention. The title and target expressly take the qubit case of Section III.B.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero operators within either family are allowed. A wholly zero family fails the condition.",
+      "clause": "kraus-completeness",
+      "conclusion": "The product family is normalized because summing first over the L indices inserts the identity between each K and its adjoint.",
+      "definitions": "The notation ᴴ is conjugate transpose and matrix 1 is the identity on Fin 2.",
+      "dependencies": "Mathlib supplies conjugate transpose, matrix product, matrix identity and the finite sums.",
+      "hypotheses": "IsKrausChannel K and IsKrausChannel L are explicit premises. The Kraus form is completely positive and the two equations ensure trace preservation.",
+      "nonvacuity": "The pinned lemmas channel_A and channel_B give the two completeness equations used by result.",
+      "quantifiers": "Each normalization sums over the indices of one family. The target requires both equations.",
+      "scope_and_credit": "The equations are the qubit specialization of the channel normalization in Section II.B, p. 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The same construction applies to zero operators and to branch families whose sum need not preserve trace.",
+      "clause": "kraus-action",
+      "conclusion": "The action is the original unswitched map used in the first entanglement-breaking conjunct.",
+      "definitions": "Each term applies the Kraus matrix on the left and its conjugate transpose on the right. Lean sums those complex-linear maps.",
+      "dependencies": "krausMap uses Mathlib matrix multiplication, conjugate transpose and linear maps. Its Kraus action corresponds to the fixed of_kraus expression.",
+      "hypotheses": "The finite Kraus form defines a completely positive map. Completeness is separately assumed for each input channel.",
+      "nonvacuity": "The pinned witnesses have nonzero normalized Kraus families, to which the base-map test applies.",
+      "quantifiers": "The formula applies to every complex qubit matrix. The sum runs over every index of the chosen family.",
+      "scope_and_credit": "Section II.B, p. 2 gives the action on density matrices. The Lean map extends that action linearly to complex matrices.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty sum represents zero, including a vanished branch. Every nonzero positive input has positive trace and can be scaled to trace one.",
+      "clause": "entanglement-breaking",
+      "conclusion": "The output must be in the separable positive cone. Swapping the two factors gives the paper’s ancilla-first convention.",
+      "definitions": "amplify tensors the map with the ancilla identity in system-first order. IsSeparable describes finite sums of rank-one positive product matrices.",
+      "dependencies": "Mathlib supplies the tensor-product basis, reindexing, Kronecker products and positive semidefiniteness used by the three local definitions.",
+      "hypotheses": "All maps tested here are completely positive by their Kraus form. The positive input has no trace restriction.",
+      "nonvacuity": "The fixed minus-branch witness uses the Choi matrix, the output on a maximally entangled positive input with a two-dimensional ancilla.",
+      "quantifiers": "The predicate ranges over every natural ancilla dimension and every matrix of the joint system. Each input is required to be positive semidefinite.",
+      "scope_and_credit": "Section II.C.2, p. 3 gives the arbitrary-ancilla state test and the separable Choi test for CP maps. The positive-cone criterion extends these homogeneously.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal indices give a zero commutator. Commuting Kraus operators may make the entire minus branch vanish.",
+      "clause": "self-switch-branches",
+      "conclusion": "Each branch must be entanglement breaking in its own conjunct of CompletelyUseless.",
+      "definitions": "The plus branch uses the half anticommutator and the minus branch the half commutator. Applying a Kraus operator and its adjoint produces the factor of one quarter in Equation (8).",
+      "dependencies": "Both switch operators reuse krausMap and use the product Fintype, matrix product and complex scalar multiplication.",
+      "hypotheses": "Both switch inputs use the same channel. The two resulting CP branches retain the scaling from Equation (8).",
+      "nonvacuity": "Equation (14) gives a zero minus branch and a nonzero plus branch. The fixed refutation evaluates a nonzero composed minus branch.",
+      "quantifiers": "Both branch sums run over all ordered pairs of indices of one and the same family.",
+      "scope_and_credit": "Section II.D, pp. 3–4 and Equation (8) specify the self-switch and allow branches that fail to preserve trace.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero branch satisfies the positive-cone test. One non-entanglement-breaking branch falsifies the conjunction.",
+      "clause": "complete-uselessness",
+      "conclusion": "The conclusion requires all three conjuncts for the composition. Failure of any one refutes the closure statement.",
+      "definitions": "CompletelyUseless conjoins entanglement breaking of the original map, its plus branch and its minus branch.",
+      "dependencies": "The same IsEntanglementBreaking predicate acts on krausMap, switchPlus and switchMinus.",
+      "hypotheses": "Each input satisfies the entire conjunction in addition to its own Kraus normalization.",
+      "nonvacuity": "The fixed Lean lemmas useless_A and useless_B supply the three-way property for the two input families.",
+      "quantifiers": "The three tests apply separately to each input channel and again to the composed channel in the conclusion.",
+      "scope_and_credit": "Section III.B, p. 8 starts with a useless channel and requires both branches to remain useless for entanglement transfer.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The product rule includes repeated and zero Kraus operators and does not require commutation.",
+      "clause": "composition-order",
+      "conclusion": "The target applies CompletelyUseless to composeKraus L K, so the switch takes two copies of the composition.",
+      "definitions": "The product L_j K_i applies K first and L second. Its adjoint reverses the order of the two adjoints.",
+      "dependencies": "The composite family uses ordinary matrix multiplication on the product index. The original branch and cone tests are reused.",
+      "hypotheses": "The two normalized completely useless input families are those used throughout the composite Kraus construction.",
+      "nonvacuity": "Figure 4 depicts the operation. The fixed counterexample applies A first and B second in composeKraus B A.",
+      "quantifiers": "The outer product index runs over all pairs whose first coordinate belongs to K and whose second belongs to L.",
+      "scope_and_credit": "Section III.B, pp. 6–7, especially Figure 4, places ordered concatenation before the self-switch.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal and distinct channels are covered. The Pauli and particular nonunital sample families impose no extra hypothesis.",
+      "clause": "conjecture-closure",
+      "conclusion": "The Lean target states positive closure. The later result has type ¬ claim and gives the negative answer.",
+      "definitions": "Complete uselessness of each input and the ordered composition uses the same three-part entanglement-breaking test.",
+      "dependencies": "The target uses Mathlib and its local constructions. The separate proof candidate cites the pinned TrureTuring result.",
+      "hypotheses": "Both families must be normalized and both original channels must be completely useless.",
+      "nonvacuity": "The fixed result exhibits normalized Fin 4 families with both usefulness conjunctions and violates the final minus-branch test.",
+      "quantifiers": "The word any applies to every ordered pair of qubit channels admitting the two independent finite Kraus families in the target.",
+      "scope_and_credit": "Mitra, Badhani and Ghosh posed Conjecture 1 in Section III.B, p. 8. TrureTuring supplies the later Lean refutation of the registered qubit assertion.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "9019070f6ad645c2df9409b57b7e8d272d312e9a56096697eb74f381266be6b6",
+  "repository": "lean4human/L4H-20261209-194222-FB85-MBGCompletelyUselessConcatenation",
+  "reviewer_operation": "site-review-saHPsXk0pRj6VvHAWnp5ttwqL3mgrtGJMz53DXn7rTM",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I matched the complete positive qubit closure proposition to the frozen question and assumptions. The clauses cover the finite domains, both normalizations, the Kraus action, the ancillary cone criterion, both Equation (8) branches, all three complete-uselessness conjuncts, and Figure 4’s order of composition. Section III.B, p. 8 gives the universal conclusion and authorship. The qubit scope is explicit and the later TrureTuring refutation carries its own citation.",
+  "source_digest": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302",
+  "target_id": "proposition"
+}

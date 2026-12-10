@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $K=(K_i)_{i\\in A}$ and $L=(L_j)_{j\\in B}$ be finite families of $2\\times 2$ complex matrices",
+      "id": "kraus-domains",
+      "lean_fragment": "  ∀ (ι κ : Type) [Fintype ι] [Fintype κ]\n    (K : ι → MitraBadhaniGhosh.QubitMatrix) (L : κ → MitraBadhaniGhosh.QubitMatrix),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "with $\\sum_{i\\in A}K_i^\\dagger K_i=I$ and $\\sum_{j\\in B}L_j^\\dagger L_j=I$.",
+      "id": "kraus-completeness",
+      "lean_fragment": "def MitraBadhaniGhosh.IsKrausChannel {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : Prop :=\n  ∑ i, (K i)ᴴ * K i = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\Phi_K(X)=\\sum_{i\\in A}K_i X K_i^\\dagger$, and similarly for $\\Phi_L$.",
+      "id": "kraus-action",
+      "lean_fragment": "noncomputable def MitraBadhaniGhosh.krausMap {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : QubitMatrix →ₗ[ℂ] QubitMatrix :=\n  ∑ i : ι, {\n    toFun X := K i * X * (K i)ᴴ\n    map_add' X Y := by rw [Matrix.mul_add, Matrix.add_mul]\n    map_smul' c X := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]\n  }",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A completely positive map is entanglement breaking if its tensor product with the identity on every finite-dimensional ancilla sends every positive semidefinite matrix to the separable positive cone. This criterion applies to the switch branches with their original subnormalization.",
+      "id": "entanglement-breaking",
+      "lean_fragment": "noncomputable def MitraBadhaniGhosh.amplify (r : ℕ)\n    (Φ : QubitMatrix →ₗ[ℂ] QubitMatrix) :\n    AncillaMatrix r →ₗ[ℂ] AncillaMatrix r :=\n  let tensorBasis := Module.Basis.tensorProduct\n    (Matrix.stdBasis ℂ (Fin 2) (Fin 2)) (Matrix.stdBasis ℂ (Fin r) (Fin r))\n  let coefficients := LinearMap.toMatrix tensorBasis tensorBasis\n    (TensorProduct.map Φ\n      (LinearMap.id : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ))\n  let reorder := Equiv.prodProdProdComm (Fin 2) (Fin 2) (Fin r) (Fin r)\n  let productBasis := Matrix.stdBasis ℂ (Fin 2 × Fin r) (Fin 2 × Fin r)\n  Matrix.toLin productBasis productBasis (Matrix.reindex reorder reorder coefficients)\n\n/-- The separable positive cone on the output and ancilla. -/\ndef MitraBadhaniGhosh.IsSeparable (r : ℕ) (P : AncillaMatrix r) : Prop :=\n  ∃ (k : ℕ) (x : Fin k → Fin 2 → ℂ) (y : Fin k → Fin r → ℂ),\n    P = ∑ j, Matrix.kroneckerMap (· * ·)\n      (Matrix.vecMulVec (x j) (star (x j)))\n      (Matrix.vecMulVec (y j) (star (y j)))\n\n/-- Entanglement breaking also applies to the subnormalized switch branches. -/\ndef MitraBadhaniGhosh.IsEntanglementBreaking\n    (Φ : QubitMatrix →ₗ[ℂ] QubitMatrix) : Prop :=\n  ∀ (r : ℕ) (P : AncillaMatrix r),\n    P.PosSemidef → IsSeparable r (amplify r Φ P)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The switch uses two copies of the given channel. Its branches $C_\\pm(\\Phi_K)$ are the completely positive maps with Kraus operators $(K_iK_{i'}\\pm K_{i'}K_i)/2$ indexed by $(i,i')\\in A\\times A$.",
+      "id": "self-switch-branches",
+      "lean_fragment": "noncomputable def MitraBadhaniGhosh.switchPlus {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : QubitMatrix →ₗ[ℂ] QubitMatrix :=\n  krausMap (fun p : ι × ι => (1 / 2 : ℂ) • (K p.1 * K p.2 + K p.2 * K p.1))\n\nnoncomputable def MitraBadhaniGhosh.switchMinus {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : QubitMatrix →ₗ[ℂ] QubitMatrix :=\n  krausMap (fun p : ι × ι => (1 / 2 : ℂ) • (K p.1 * K p.2 - K p.2 * K p.1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A channel $\\Phi$ is completely useless for entanglement transfer when $\\Phi$, $C_+(\\Phi)$ and $C_-(\\Phi)$ are all entanglement breaking.",
+      "id": "complete-uselessness",
+      "lean_fragment": "def MitraBadhaniGhosh.CompletelyUseless {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : Prop :=\n  IsEntanglementBreaking (krausMap K) ∧\n    IsEntanglementBreaking (switchPlus K) ∧ IsEntanglementBreaking (switchMinus K)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The switch is applied after concatenation, to two copies of $\\Phi_L\\circ\\Phi_K$, whose Kraus family is $(L_jK_i)_{(i,j)\\in A\\times B}$.",
+      "id": "composition-order",
+      "lean_fragment": "def MitraBadhaniGhosh.composeKraus {ι κ : Type}\n    (L : κ → QubitMatrix) (K : ι → QubitMatrix) : ι × κ → QubitMatrix :=\n  fun p => L p.2 * K p.1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is the concatenation $\\Phi_L\\circ\\Phi_K$ of any two completely useless qubit channels $\\Phi_K$ and $\\Phi_L$ again completely useless for entanglement transfer?",
+      "id": "conjecture-closure",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (ι κ : Type) [Fintype ι] [Fintype κ]\n    (K : ι → MitraBadhaniGhosh.QubitMatrix) (L : κ → MitraBadhaniGhosh.QubitMatrix),\n    MitraBadhaniGhosh.IsKrausChannel K → MitraBadhaniGhosh.IsKrausChannel L →\n    MitraBadhaniGhosh.CompletelyUseless K → MitraBadhaniGhosh.CompletelyUseless L →\n    MitraBadhaniGhosh.CompletelyUseless (MitraBadhaniGhosh.composeKraus L K)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-e68ecdd7153c25e2faa22b74cdfbab644d70e876",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target states qubit closure with independent finite Kraus families and tests both subnormalized branches. The fixed TrureTuring result refutes the claim through the minus branch of the concatenation.",
+      "credit": "Arindam Mitra, Himanshu Badhani and Sibasish Ghosh posed Conjecture 1 in arXiv:2108.14001v6, Section III.B, p. 8. The separately cited Lean refutation is by TrureTuring.",
+      "motivation": "The authors ask whether two channels that break entanglement before and in both branches of their own switch can regain entanglement transfer when the switch is applied after concatenation.",
+      "statement": "Is the concatenation $\\Phi_L\\circ\\Phi_K$ of any two completely useless qubit channels $\\Phi_K$ and $\\Phi_L$ again completely useless for entanglement transfer? The switch is applied after concatenation, to two copies of $\\Phi_L\\circ\\Phi_K$, whose Kraus family is $(L_jK_i)_{(i,j)\\in A\\times B}$.",
+      "title": "Mitra–Badhani–Ghosh Conjecture 1 on concatenating completely useless qubit channels"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 目标在量子比特范围内独立量化两个有限 Kraus 算子族，并检验两条次归一化分支。TrureTuring 的固定声明用串接后负分支的反例否证该闭包命题。",
+      "credit": "Arindam Mitra、Himanshu Badhani 与 Sibasish Ghosh 在 arXiv:2108.14001v6 第 III.B 节第 8 页提出猜想 1。后续 Lean 否证归于 TrureTuring 的固定声明。",
+      "motivation": "作者研究两个信道本身及各自的两条开关分支都破坏纠缠时，先串接再使用量子开关能否恢复纠缠传输。",
+      "statement": "对纠缠传输完全无用的任意两个量子比特信道 $\\Phi_K$ 和 $\\Phi_L$ 串接后，$\\Phi_L\\circ\\Phi_K$ 是否仍对纠缠传输完全无用？量子开关作用于串接信道 $\\Phi_L\\circ\\Phi_K$ 的两个副本，其 Kraus 算子族为 $(L_jK_i)_{(i,j)\\in A\\times B}$。",
+      "title": "Mitra–Badhani–Ghosh 猜想 1：完全无用的量子比特信道在串接下是否封闭"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-194222-FB85-MBGCompletelyUselessConcatenation",
+  "review_scope": {
+    "boundary_cases": "Normalization excludes an empty Kraus family. Product indices include repeated indices. Zero branches and zero inputs are covered by the positive cone.",
+    "correspondence": {
+      "conclusion": "The conclusion requires complete uselessness for L after K and hence applies the switch to two copies of the resulting channel. This is the positive closure proposition.",
+      "correspondence": "Lean uses the same finite domains, two normalization premises, all finite ancillary dimensions, both signs and the same composition order. The cone includes zero and preserves the branch subnormalization from Equation (8).",
+      "definitions": "Section II.B gives Kraus action and completeness. Section II.C.2 gives entanglement breaking. Equation (8) fixes both self-switch branches. Section III.B requires uselessness of the original map and both branches.",
+      "hypotheses": "K and L are independently indexed finite families of complex two-by-two matrices. Both satisfy Kraus completeness and each underlying map and its two self-switch branches are entanglement breaking.",
+      "reviewer": "site-review-saHPsXk0pRj6VvHAWnp5ttwqL3mgrtGJMz53DXn7rTM",
+      "scope": "The conjecture sentence leaves dimension unstated. The fixed target expressly takes qubit channels. A qubit counterexample also refutes a universal assertion over all dimensions.",
+      "source_statement": "In Section III.B, p. 8, Conjecture 1 asserts that concatenating two completely useless channels always yields a completely useless channel. The frozen question expressly takes the qubit case."
+    },
+    "dependencies": "The target imports Mathlib and defines its finite matrix constructions locally. The solution candidate imports Target and the cited TrureTuring theorem at the full fixed SHA. Server and repository CI check elaboration and verification.",
+    "domains": "Finite index sets A and B are independent. System matrices are complex and two-dimensional on each side. The ancillary dimension is any natural number.",
+    "nonvacuity": "The pinned result uses two normalized completely useless Fin 4 families. Its final contradiction is the failure of entanglement breaking in the minus branch of their composition.",
+    "preparer": "site-publication-e68ecdd7153c25e2faa22b74cdfbab644d70e876",
+    "reviewer": "site-review-saHPsXk0pRj6VvHAWnp5ttwqL3mgrtGJMz53DXn7rTM",
+    "source_sha256": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302",
+    "target_digest": "8b93c8f52f147d4f85860a0a30a047ad581a25df43b00c782252bf0bb7082d2a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Arindam Mitra",
+      "Himanshu Badhani",
+      "Sibasish Ghosh"
+    ],
+    "locator": "Section III.B, PDF and printed p. 8, Conjecture 1 and the definition of complete uselessness immediately above it. Figure 4 on p. 7 gives the concatenation before the switch.",
+    "path": "README.md",
+    "prior_credit": "Mitra, Badhani and Ghosh posed Conjecture 1 after reporting samples of Pauli channels and a restricted nonunital family. TrureTuring’s fixed Lean declaration refutes the qubit claim with a pair of completely useless channels whose concatenation has a non-entanglement-breaking minus branch.",
+    "revision": "e68ecdd7153c25e2faa22b74cdfbab644d70e876",
+    "sha256": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302"
+  },
+  "source_digest": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302",
+  "sources": {
+    "README.md": {
+      "sha256": "1f2a92114bc68302b5953fd589dd7cbc51d8fc2283df692fdf619dc0d1a0e302"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators ComplexOrder MatrixOrder\n\nabbrev MitraBadhaniGhosh.QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ\n\nabbrev MitraBadhaniGhosh.AncillaMatrix (r : ℕ) :=\n  Matrix (Fin 2 × Fin r) (Fin 2 × Fin r) ℂ\n\nopen MitraBadhaniGhosh\n\n/-- Kraus completeness for a qubit channel. -/\ndef MitraBadhaniGhosh.IsKrausChannel {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : Prop :=\n  ∑ i, (K i)ᴴ * K i = 1\n\n/-- The linear map associated with a finite family of Kraus operators. -/\nnoncomputable def MitraBadhaniGhosh.krausMap {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : QubitMatrix →ₗ[ℂ] QubitMatrix :=\n  ∑ i : ι, {\n    toFun X := K i * X * (K i)ᴴ\n    map_add' X Y := by rw [Matrix.mul_add, Matrix.add_mul]\n    map_smul' c X := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]\n  }\n\n/-- The tensor product of a qubit map with the identity on the ancilla. -/\nnoncomputable def MitraBadhaniGhosh.amplify (r : ℕ)\n    (Φ : QubitMatrix →ₗ[ℂ] QubitMatrix) :\n    AncillaMatrix r →ₗ[ℂ] AncillaMatrix r :=\n  let tensorBasis := Module.Basis.tensorProduct\n    (Matrix.stdBasis ℂ (Fin 2) (Fin 2)) (Matrix.stdBasis ℂ (Fin r) (Fin r))\n  let coefficients := LinearMap.toMatrix tensorBasis tensorBasis\n    (TensorProduct.map Φ\n      (LinearMap.id : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ))\n  let reorder := Equiv.prodProdProdComm (Fin 2) (Fin 2) (Fin r) (Fin r)\n  let productBasis := Matrix.stdBasis ℂ (Fin 2 × Fin r) (Fin 2 × Fin r)\n  Matrix.toLin productBasis productBasis (Matrix.reindex reorder reorder coefficients)\n\n/-- The separable positive cone on the output and ancilla. -/\ndef MitraBadhaniGhosh.IsSeparable (r : ℕ) (P : AncillaMatrix r) : Prop :=\n  ∃ (k : ℕ) (x : Fin k → Fin 2 → ℂ) (y : Fin k → Fin r → ℂ),\n    P = ∑ j, Matrix.kroneckerMap (· * ·)\n      (Matrix.vecMulVec (x j) (star (x j)))\n      (Matrix.vecMulVec (y j) (star (y j)))\n\n/-- Entanglement breaking also applies to the subnormalized switch branches. -/\ndef MitraBadhaniGhosh.IsEntanglementBreaking\n    (Φ : QubitMatrix →ₗ[ℂ] QubitMatrix) : Prop :=\n  ∀ (r : ℕ) (P : AncillaMatrix r),\n    P.PosSemidef → IsSeparable r (amplify r Φ P)\n\n/-- The two completely positive maps from equation (8). -/\nnoncomputable def MitraBadhaniGhosh.switchPlus {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : QubitMatrix →ₗ[ℂ] QubitMatrix :=\n  krausMap (fun p : ι × ι => (1 / 2 : ℂ) • (K p.1 * K p.2 + K p.2 * K p.1))\n\nnoncomputable def MitraBadhaniGhosh.switchMinus {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : QubitMatrix →ₗ[ℂ] QubitMatrix :=\n  krausMap (fun p : ι × ι => (1 / 2 : ℂ) • (K p.1 * K p.2 - K p.2 * K p.1))\n\ndef MitraBadhaniGhosh.CompletelyUseless {ι : Type} [Fintype ι]\n    (K : ι → QubitMatrix) : Prop :=\n  IsEntanglementBreaking (krausMap K) ∧\n    IsEntanglementBreaking (switchPlus K) ∧ IsEntanglementBreaking (switchMinus K)\n\n/-- The first channel acts by K and the second acts by L. -/\ndef MitraBadhaniGhosh.composeKraus {ι κ : Type}\n    (L : κ → QubitMatrix) (K : ι → QubitMatrix) : ι × κ → QubitMatrix :=\n  fun p => L p.2 * K p.1\n\n/-- Mitra, Badhani and Ghosh, Conjecture 1 for qubit channels. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (ι κ : Type) [Fintype ι] [Fintype κ]\n    (K : ι → MitraBadhaniGhosh.QubitMatrix) (L : κ → MitraBadhaniGhosh.QubitMatrix),\n    MitraBadhaniGhosh.IsKrausChannel K → MitraBadhaniGhosh.IsKrausChannel L →\n    MitraBadhaniGhosh.CompletelyUseless K → MitraBadhaniGhosh.CompletelyUseless L →\n    MitraBadhaniGhosh.CompletelyUseless (MitraBadhaniGhosh.composeKraus L K)\n",
+    "state": "preparing",
+    "target_digest": "8b93c8f52f147d4f85860a0a30a047ad581a25df43b00c782252bf0bb7082d2a"
+  },
+  "target_id": "proposition"
+}
